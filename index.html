@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="光肌日历">
+  <meta name="theme-color" content="#FAF8F5">
+  <title>光肌日历 · 30天护肤打卡</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" href="./icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-row">
+        <div>
+          <p class="eyebrow" id="headerSubtitle">光子术后 30 天匀亮计划</p>
+          <h1 class="app-title" id="headerTitle">光肌日历</h1>
+        </div>
+        <button class="pill-btn" id="jumpTodayBtn" type="button" aria-label="回到今天">回到今天</button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TAB 1: TODAY -->
+      <section id="view-today" class="tab-view active" aria-label="今日打卡">
+        <!-- Date Navigator + Hero Progress Card -->
+        <div class="hero-card">
+          <div class="date-nav">
+            <button class="icon-btn" id="prevDayBtn" type="button" aria-label="前一天">‹</button>
+            <div class="date-center">
+              <div class="date-main" id="selectedDateLabel">12月29日 · 周二</div>
+              <div class="date-sub" id="dayCountLabel">光子术后第 1 天</div>
+            </div>
+            <button class="icon-btn" id="nextDayBtn" type="button" aria-label="后一天">›</button>
+          </div>
+
+          <div class="hero-body">
+            <div class="hero-info">
+              <span class="phase-badge" id="phaseBadge">第 1 周 · 术后维稳期</span>
+              <p class="phase-tip" id="phaseTip">前 7 天只做温和保湿与防晒，先停用一切酸类、维 A 和美白精华。</p>
+              <div class="meta-chips" id="metaChips"></div>
+            </div>
+            <div class="progress-ring-wrap" aria-label="今日完成进度">
+              <svg class="progress-ring" viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="33"></circle>
+                <circle class="ring-fg" id="progressRingFg" cx="40" cy="40" r="33"></circle>
+              </svg>
+              <div class="ring-text">
+                <span class="ring-pct" id="progressPct">0%</span>
+                <span class="ring-frac" id="progressFrac">0/0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Special Day Notice (e.g. Adapalene Night / First Serum Day / Rest Day) -->
+        <div id="specialBanner" class="special-banner hidden"></div>
+
+        <!-- Routine Sections -->
+        <div id="routineContainer" class="routine-container"></div>
+
+        <!-- Daily Skin Condition Log -->
+        <div class="card skin-log-card">
+          <div class="card-head">
+            <h2>今日肤况记录</h2>
+            <span class="saved-hint" id="logSavedHint"></span>
+          </div>
+          <div class="tag-grid" id="skinTags"></div>
+          <textarea
+            id="skinNote"
+            class="note-input"
+            rows="2"
+            placeholder="记一句今天皮肤感受（例如：额头下午出油不多、防晒没搓泥…）"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 2: CALENDAR -->
+      <section id="view-calendar" class="tab-view" aria-label="30天日历">
+        <div class="card stats-card">
+          <div class="stat-item">
+            <span class="stat-num" id="statCompletedDays">0</span>
+            <span class="stat-label">完整打卡天数</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="statStreak">0</span>
+            <span class="stat-label">连续打卡</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="statMasksLeft">6</span>
+            <span class="stat-label">敷料剩余(片)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>30 天蜕变日历</h2>
+            <span class="sub-hint">点任意一天查看/补卡</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot done"></i>全完成</span>
+            <span class="legend-item"><i class="dot partial"></i>部分</span>
+            <span class="legend-item"><i class="dot adapalene"></i>维A夜</span>
+          </div>
+          <div class="phase-legend">
+            <span class="p-pill p1">W1 维稳</span>
+            <span class="p-pill p2">W2 引高光瓶</span>
+            <span class="p-pill p3">W3–4 匀亮+低频维A</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>关键节点</h2>
+          </div>
+          <ul class="milestone-list" id="milestoneList"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 3: PLAN & SHOPPING -->
+      <section id="view-plan" class="tab-view" aria-label="方案与清单">
+        <div class="card">
+          <div class="card-head">
+            <h2>精简购物清单</h2>
+            <span class="sub-hint" id="shopProgress">0/4</span>
+          </div>
+          <div id="shoppingList" class="checklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>肤测基准 · 2026/12/28</h2>
+            <span class="sub-hint">新氧青春报告</span>
+          </div>
+          <div class="baseline-grid">
+            <div class="metric-box good">
+              <span class="m-score">98分</span>
+              <span class="m-name">红区深区</span>
+              <span class="m-note">屏障已完全修复</span>
+            </div>
+            <div class="metric-box good">
+              <span class="m-score">91分</span>
+              <span class="m-name">皮纹状态</span>
+              <span class="m-note">胶原很优秀</span>
+            </div>
+            <div class="metric-box good">
+              <span class="m-score">98分</span>
+              <span class="m-name">眼底深纹</span>
+              <span class="m-note">无深纹仅轻干纹</span>
+            </div>
+            <div class="metric-box focus">
+              <span class="m-score">61分</span>
+              <span class="m-name">肤色不均</span>
+              <span class="m-note">额头浅层棕色色沉</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card rule-card">
+          <div class="card-head">
+            <h2>核心护肤底线</h2>
+          </div>
+          <ul class="rule-list">
+            <li><strong>绝不再叠加酸类 + 阿达帕林</strong>：防止逆光疹复发，水杨酸面膜先收起来。</li>
+            <li><strong>防晒必须单独涂足量</strong>：不能只靠粉底液自带防晒；额头出油先用吸油纸轻按再压散粉。</li>
+            <li><strong>阿达帕林低频缓冲</strong>：第 3 周起仅每周三/周日晚，先涂保湿乳再薄涂一颗绿豆大小。</li>
+            <li><strong>一次只加一个新变量</strong>：如出现泛红发痒，立即退回「洁面 + 保湿 + 防晒」。</li>
+          </ul>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-head">
+            <h2>计划设置</h2>
+          </div>
+          <div class="setting-row">
+            <label for="iplDateInput">光子项目日期</label>
+            <input type="date" id="iplDateInput" class="date-input">
+          </div>
+          <div class="setting-row">
+            <label for="maskTotalInput">玻璃酸钠敷料初始片数</label>
+            <input type="number" id="maskTotalInput" class="num-input" min="0" max="30">
+          </div>
+          <div class="setting-actions">
+            <button type="button" class="secondary-btn" id="exportBtn">复制备份数据</button>
+            <button type="button" class="danger-btn" id="resetBtn">重置全部打卡</button>
+          </div>
+        </div>
+
+        <div class="ios-tip-card">
+          <strong>添加到 iPhone 主屏幕：</strong>在 Safari 底部点「分享」图标 → 选「添加到主屏幕」，即可像原生 App 一样全屏打开，离线也能打卡。
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar" aria-label="主导航">
+      <button class="tab-item active" data-tab="today" type="button">
+        <span class="tab-icon">✦</span>
+        <span class="tab-label">今日打卡</span>
+      </button>
+      <button class="tab-item" data-tab="calendar" type="button">
+        <span class="tab-icon">▦</span>
+        <span class="tab-label">30天日历</span>
+      </button>
+      <button class="tab-item" data-tab="plan" type="button">
+        <span class="tab-icon">♡</span>
+        <span class="tab-label">方案清单</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
