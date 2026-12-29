@@ -290,11 +290,11 @@
     if (dayNum >= 8 && hydratingMaskTonight) {
       pm.push({
         id: 'pm-b5-mask',
-        title: '补水修护面膜（理肤泉 B5 面膜 / 温和补水面膜）',
-        desc: '每周二、五晚敷 10–15 分钟维稳补水，刚好与周三/周日维 A 夜错开；避开含酸/清洁泥膜',
-        badge: '周二/五补水',
+        title: '补水修护面膜（理肤泉 B5 面膜等）',
+        desc: '感觉偏干或想放松时再敷 10–15 分钟；不干完全可跳过，不影响今日 100% 打卡',
+        badge: '可选',
         badgeTone: 'sage',
-        highlight: true
+        optional: true
       });
     }
 
@@ -345,10 +345,10 @@
 
   function getDayCompletion(dateKey) {
     const { groups } = getRoutineForDate(dateKey);
-    const allItems = groups.flatMap(g => g.items);
+    const reqItems = groups.flatMap(g => g.items).filter(it => !it.optional);
     const rec = state.days[dateKey];
-    const done = allItems.filter(it => rec?.checks?.[it.id]).length;
-    return { done, total: allItems.length };
+    const done = reqItems.filter(it => rec?.checks?.[it.id]).length;
+    return { done, total: reqItems.length };
   }
 
   // Toast
@@ -391,7 +391,7 @@
       chips.push(`玻璃酸钠余 ${getMasksRemaining()} 片`);
     }
     if (isHydratingMaskNight(selectedDateKey, dayNum)) {
-      chips.push('今晚 B5/补水面膜');
+      chips.push('面膜可选');
     }
     if (isAdapaleneNight(selectedDateKey, dayNum)) {
       chips.push('今晚低频维 A');
@@ -415,16 +415,17 @@
     let totalCount = 0;
 
     groups.forEach(group => {
-      const groupDone = group.items.filter(it => rec.checks[it.id]).length;
+      const reqItems = group.items.filter(it => !it.optional);
+      const groupDone = reqItems.filter(it => rec.checks[it.id]).length;
       totalDone += groupDone;
-      totalCount += group.items.length;
+      totalCount += reqItems.length;
 
       const section = document.createElement('div');
       section.className = 'routine-group';
       section.innerHTML = `
         <div class="group-header">
           <div class="group-title"><span>${group.icon}</span><span>${group.title}</span></div>
-          <span class="group-count">${groupDone}/${group.items.length}</span>
+          <span class="group-count">${groupDone}/${reqItems.length}</span>
         </div>
         <div class="checklist"></div>
       `;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'glow-log-v2';
+const CACHE_NAME = 'glow-log-v3';
 const ASSETS = [
   './',
   './index.html',
