@@ -134,6 +134,12 @@
     return dow === 3 || dow === 0; // 周三、周日
   }
 
+  function isHydratingMaskNight(dateKey, dayNum) {
+    if (dayNum < 8) return false;
+    const dow = parseDateKey(dateKey).getDay();
+    return dow === 2 || dow === 5; // 周二、周五（与周三/周日维A夜错开）
+  }
+
   function getPhaseInfo(dayNum) {
     if (dayNum <= 0) {
       return {
@@ -175,6 +181,7 @@
     const masksLeft = getMasksRemaining();
     const checkedMaskToday = Boolean(state.days[dateKey]?.checks?.['pm-mask']);
     const adapaleneTonight = isAdapaleneNight(dateKey, dayNum);
+    const hydratingMaskTonight = isHydratingMaskNight(dateKey, dayNum);
 
     const am = [
       {
@@ -280,6 +287,17 @@
       }
     }
 
+    if (dayNum >= 8 && hydratingMaskTonight) {
+      pm.push({
+        id: 'pm-b5-mask',
+        title: '补水修护面膜（理肤泉 B5 面膜 / 温和补水面膜）',
+        desc: '每周二、五晚敷 10–15 分钟维稳补水，刚好与周三/周日维 A 夜错开；避开含酸/清洁泥膜',
+        badge: '周二/五补水',
+        badgeTone: 'sage',
+        highlight: true
+      });
+    }
+
     if (dayNum >= 15) {
       pm.push({
         id: 'pm-serum',
@@ -292,10 +310,12 @@
 
     pm.push({
       id: 'pm-moist',
-      title: '清爽保湿乳 / 修敏霜',
+      title: '清爽保湿乳（两颊干/泛红可局部薄涂理肤泉 B5 霜）',
       desc: adapaleneTonight
-        ? '今晚有阿达帕林：先涂保湿乳等吸收，再涂阿达帕林做缓冲'
-        : '做好夜间锁水修护，眼底细纹区可轻拍一层'
+        ? '今晚有阿达帕林：先涂清爽保湿乳缓冲；两颊/眼周偏干可局部薄涂理肤泉 B5，额头少涂免得闷闭口'
+        : dayNum >= 1 && dayNum <= 7
+          ? '全脸涂清爽保湿乳；如果术后两颊/鼻翼紧绷，局部薄涂一层理肤泉 B5 修护霜（避开额头油区）'
+          : '做好夜间锁水修护；皮肤偏干或遇风泛红时，可把理肤泉 B5 霜当急救霜局部薄涂'
     });
 
     if (adapaleneTonight) {
@@ -369,6 +389,9 @@
     const chips = [];
     if (dayNum >= 1 && dayNum <= 7) {
       chips.push(`玻璃酸钠余 ${getMasksRemaining()} 片`);
+    }
+    if (isHydratingMaskNight(selectedDateKey, dayNum)) {
+      chips.push('今晚 B5/补水面膜');
     }
     if (isAdapaleneNight(selectedDateKey, dayNum)) {
       chips.push('今晚低频维 A');
